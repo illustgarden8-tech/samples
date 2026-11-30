@@ -1,0 +1,338 @@
+<title>こねこねベーカリー</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* レイアウト：1画面目＝見出し＋浮かぶパンのキャラクター。下へ、今日のパン（カードがポンと出る）→ お店のこと（写真風カードが散らばる）→ 取り置き → 時間と場所 */
+:root{
+  --bg:#FFF3D6; --ink:#4A2E1A; --crust:#C97B3C; --crumb:#F6D9A8; --mint:#5BBFA6; --mint-soft:#D7F0E8; --pink:#F08A8A; --card:#FFFFFF;
+  --display:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8;overflow-x:hidden;position:relative}
+/* 動く物（浮かぶキャラクター・飛んでくるカード）が画面の右へはみ出して、横に余白ができないように切る */
+.hero,.about,.ticker{overflow-x:clip}
+.stage,.scatter{overflow-x:clip}
+a{color:inherit}
+.in{max-width:1120px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left,0px));padding-right:max(20px, env(safe-area-inset-right,0px))}
+.note{background:var(--ink);color:var(--bg);font-size:12px;text-align:center;padding:4px 16px}
+
+/* ヘッダー */
+header .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px}
+.logo{font-family:var(--display);font-size:20px;display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo svg{width:34px;height:34px}
+nav{display:flex;gap:18px;font-weight:700;font-size:14px;flex-wrap:wrap}
+nav a{text-decoration:none;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:3px;background:var(--mint);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+nav a:hover::after,nav a:focus-visible::after{transform:scaleX(1)}
+
+/* 1画面目 */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:16px 56px}
+.eyebrow{display:inline-block;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:2px 14px;font-weight:700;font-size:13px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.6vw,64px);line-height:1.25;margin:18px 0 14px}
+h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+h1 .line span{display:inline-block;animation:rise .8s cubic-bezier(.2,.8,.2,1.2) both}
+h1 .line:nth-child(2) span{animation-delay:.15s}
+h1 .line:nth-child(3) span{animation-delay:.3s}
+em.mark{font-style:normal;color:var(--crust);background:linear-gradient(transparent 62%, var(--crumb) 62%)}
+.lead{max-width:30em;animation:fade .8s .5s both}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;animation:fade .8s .7s both}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:10px 22px;box-shadow:0 4px 0 var(--ink);transition:transform .15s, box-shadow .15s;font:inherit;font-weight:700;cursor:pointer}
+.btn.main{background:var(--mint)}
+.btn:hover,.btn:focus-visible{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--crust);outline-offset:3px}
+
+.stage{position:relative;height:460px}
+.chara{position:absolute;animation:float 3.6s ease-in-out infinite}
+.chara svg{display:block;width:100%;height:auto;overflow:visible}
+.c1{width:220px;left:20%;top:16%;animation-delay:-.4s}
+.c2{width:150px;left:2%;top:58%;animation-delay:-1.6s;animation-duration:4.2s}
+.c3{width:170px;left:58%;top:52%;animation-delay:-2.4s;animation-duration:3.2s}
+.c4{width:130px;left:64%;top:6%;animation-delay:-.9s;animation-duration:4.6s}
+.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.4) both}
+.c1 .pop{animation-delay:.2s}.c2 .pop{animation-delay:.4s}.c3 .pop{animation-delay:.6s}.c4 .pop{animation-delay:.8s}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+.c2 .eye,.k2 .eye{animation-delay:1.3s}.c3 .eye,.k3 .eye{animation-delay:2.1s}.c4 .eye,.k4 .eye{animation-delay:.7s}
+.sparkle{position:absolute;color:var(--mint);font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+
+.ticker{border-block:2px solid var(--ink);background:var(--card);overflow:hidden;white-space:nowrap;width:100%}
+.ticker .track{display:inline-flex;gap:40px;padding-block:10px;animation:slide 36s linear infinite;font-weight:700}
+.ticker .track span::before{content:"●";color:var(--crust);margin-right:10px;font-size:10px;vertical-align:middle}
+
+/* 見出し */
+section.block{padding-block:72px}
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap}
+.sh h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.6vw,38px);margin:0;line-height:1.3}
+.sh .en{font-weight:700;font-size:13px;letter-spacing:.12em;color:var(--crust)}
+.sh p{flex-basis:100%;margin:0}
+
+/* 今日のパン */
+.breads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.bread{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:18px 16px 16px;text-align:center;position:relative;box-shadow:0 6px 0 var(--ink);transition:transform .2s}
+.bread:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.bread .pic{width:110px;margin:0 auto 6px}
+.bread .pic svg{display:block;width:100%;height:auto;overflow:visible}
+.bread:hover .pic{animation:wiggle .5s ease-in-out}
+.bread h3{margin:0;font-size:17px}
+.bread .price{font-family:var(--display);font-size:20px;color:var(--crust)}
+.bread .price small{font-family:var(--body);font-size:12px;color:var(--ink);margin-left:2px}
+.bread .memo{font-size:13px;margin:4px 0 0}
+.tag{position:absolute;top:-12px;left:14px;background:var(--pink);color:#fff;font-weight:700;font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:0 10px;transform:rotate(-6deg)}
+.tag.mint{background:var(--mint);color:var(--ink)}
+
+/* お店のこと：散らばるカード */
+.about{background:var(--mint-soft);border-block:2px solid var(--ink)}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.about-text p{margin:0 0 14px;max-width:32em}
+.scatter{position:relative;height:500px}
+.polaroid{position:absolute;width:200px;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:10px 10px 8px;box-shadow:0 8px 18px rgba(74,46,26,.18);transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.polaroid .ph{height:150px;border-radius:3px;display:grid;place-items:center;overflow:hidden}
+.polaroid .ph svg{width:80%;height:auto}
+.polaroid .cap{font-size:13px;font-weight:700;text-align:center;margin-top:6px}
+.p1{left:2%;top:4%;transform:rotate(-8deg)}
+.p2{left:40%;top:0;transform:rotate(5deg)}
+.p3{left:8%;top:54%;transform:rotate(4deg)}
+.p4{left:50%;top:50%;transform:rotate(-5deg)}
+.polaroid:hover{transform:rotate(0) scale(1.05);z-index:5}
+
+/* 取り置き */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:st}
+.step{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:22px 18px;position:relative}
+.step .num{font-family:var(--display);width:44px;height:44px;border-radius:50%;background:var(--crust);color:var(--card);display:grid;place-items:center;font-size:20px;border:2px solid var(--ink);margin-bottom:10px}
+.step h3{margin:0 0 4px;font-size:17px}
+.step p{margin:0;font-size:14.5px}
+.call{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.tel{font-family:var(--display);font-size:clamp(22px,3vw,30px)}
+
+/* 時間と場所 */
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.info table{border-collapse:collapse;width:100%;background:var(--card);border:2px solid var(--ink);border-radius:18px;overflow:hidden}
+.info th,.info td{text-align:left;padding:12px 16px;border-bottom:2px dashed var(--crumb)}
+.info tr:last-child th,.info tr:last-child td{border-bottom:0}
+.info th{width:7em;color:var(--crust)}
+.map{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px}
+.map svg{display:block;width:100%;height:auto}
+.map p{margin:8px 0 0;font-size:14px}
+
+footer{background:var(--ink);color:var(--bg);padding-block:32px;font-size:13px}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* スクロールで出てくる（JSが動く時だけ、最初に隠す） */
+.anim .reveal{opacity:0;transform:translateY(28px) scale(.92);transition:opacity .6s ease, transform .6s cubic-bezier(.2,.9,.3,1.3)}
+.anim .reveal.on{opacity:1;transform:none}
+.anim .polaroid.fly{opacity:0;transform:translate(var(--fx,0),var(--fy,120px)) rotate(var(--fr,0deg))}
+.anim .polaroid.fly.on{opacity:1;transition:transform .9s cubic-bezier(.2,.9,.3,1.2), opacity .5s}
+.anim .p1.on{transform:rotate(-8deg)}.anim .p2.on{transform:rotate(5deg)}.anim .p3.on{transform:rotate(4deg)}.anim .p4.on{transform:rotate(-5deg)}
+.anim .polaroid.on:hover{transform:rotate(0) scale(1.05)}
+
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+
+@media (max-width:820px){
+  nav{display:none}
+  .hero{grid-template-columns:1fr;padding-bottom:32px}
+  .stage{height:320px;order:-1}
+  .c1{width:160px;left:28%;top:12%}.c2{width:110px;left:2%;top:52%}.c3{width:120px;left:62%;top:50%}.c4{width:92px;left:70%;top:0}
+  .about-grid,.info{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .breads{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .bread{padding:16px 10px 12px;border-radius:18px}
+  .bread .pic{width:76px}
+  .bread h3{font-size:14.5px}
+  .bread .memo{font-size:12px}
+  .scatter{height:440px}
+  .polaroid{width:min(156px,42vw)}
+  .polaroid .ph{height:112px}
+  .p1{left:2px;top:2%}.p2{left:auto;right:6px;top:0}.p3{left:6px;top:54%}.p4{left:auto;right:2px;top:50%}
+  .info th{width:5.5em;padding-right:8px}
+  section.block{padding-block:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<!-- パンのキャラクター（何度も使うので1か所にまとめる） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="shokupan" viewBox="0 0 200 190">
+      <path d="M30 70 C10 30 60 8 100 12 C140 8 190 30 170 70 L166 170 Q166 182 152 182 L48 182 Q34 182 34 170 Z" fill="#C97B3C" stroke="#4A2E1A" stroke-width="5"/>
+      <path d="M48 76 C34 46 70 30 100 32 C130 30 166 46 152 76 L150 160 Q150 168 140 168 L60 168 Q50 168 50 160 Z" fill="#FBE7C2"/>
+      <path d="M90 128 Q100 138 110 128" fill="none" stroke="#4A2E1A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="66" cy="128" r="8" fill="#F08A8A" opacity=".6"/><circle cx="134" cy="128" r="8" fill="#F08A8A" opacity=".6"/>
+    </symbol>
+    <symbol id="anpan" viewBox="0 0 160 130">
+      <ellipse cx="80" cy="72" rx="72" ry="52" fill="#B8692E" stroke="#4A2E1A" stroke-width="5"/>
+      <ellipse cx="80" cy="34" rx="10" ry="5" fill="#FFF3D6"/>
+      <path d="M72 90 Q80 97 88 90" fill="none" stroke="#4A2E1A" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="melon" viewBox="0 0 170 140">
+      <ellipse cx="85" cy="76" rx="76" ry="56" fill="#F2C766" stroke="#4A2E1A" stroke-width="5"/>
+      <g stroke="#D9A43E" stroke-width="3" fill="none"><path d="M40 40 L120 120"/><path d="M75 28 L150 103"/><path d="M20 70 L80 130"/><path d="M130 40 L50 120"/><path d="M95 28 L20 103"/><path d="M150 70 L90 130"/></g>
+      <ellipse cx="85" cy="96" rx="8" ry="6" fill="#4A2E1A"/>
+    </symbol>
+    <symbol id="croissant" viewBox="0 0 160 110">
+      <path d="M12 86 Q14 14 80 12 Q146 14 148 86 Q136 94 124 84 Q110 54 80 54 Q50 54 36 84 Q24 94 12 86 Z" fill="#D98A45" stroke="#4A2E1A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M40 30 Q50 46 46 66 M120 30 Q110 46 114 66" fill="none" stroke="#A9612A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M74 42 Q80 47 86 42" fill="none" stroke="#4A2E1A" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="curry" viewBox="0 0 170 120">
+      <ellipse cx="85" cy="66" rx="76" ry="46" fill="#A65A26" stroke="#4A2E1A" stroke-width="5"/>
+      <g fill="#E6B26A"><circle cx="40" cy="50" r="3"/><circle cx="60" cy="36" r="3"/><circle cx="100" cy="34" r="3"/><circle cx="128" cy="48" r="3"/><circle cx="140" cy="72" r="3"/><circle cx="34" cy="80" r="3"/><circle cx="118" cy="92" r="3"/><circle cx="56" cy="96" r="3"/></g>
+      <path d="M76 84 Q85 92 94 84" fill="none" stroke="#4A2E1A" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="cream" viewBox="0 0 170 130">
+      <path d="M20 90 C10 50 40 20 85 20 C130 20 160 50 150 90 C146 112 120 116 112 104 C104 118 66 118 58 104 C50 116 24 112 20 90 Z" fill="#E9A75B" stroke="#4A2E1A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M70 84 Q85 94 100 84" fill="none" stroke="#4A2E1A" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="note">これはホームページ制作の見本です。お店・電話番号・場所は架空です。</div>
+
+<header><div class="in">
+  <a class="logo" href="#top" id="top">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="22" rx="17" ry="14" fill="#C97B3C" stroke="#4A2E1A" stroke-width="2.5"/><ellipse cx="20" cy="24" rx="11" ry="8" fill="#F6D9A8"/><circle cx="16" cy="23" r="1.8" fill="#4A2E1A"/><circle cx="24" cy="23" r="1.8" fill="#4A2E1A"/></svg>
+    こねこねベーカリー
+  </a>
+  <nav aria-label="ページ内のメニュー"><a href="#today">今日のパン</a><a href="#about">お店のこと</a><a href="#reserve">取り置き</a><a href="#access">時間と場所</a></nav>
+</div></header>
+
+<section class="in hero">
+  <div>
+    <span class="eyebrow">朝7時から、焼きたて</span>
+    <h1>
+      <span class="line"><span>まちの</span></span>
+      <span class="line"><span><em class="mark">まいにち</em>を、</span></span>
+      <span class="line"><span>ふっくら。</span></span>
+    </h1>
+    <p class="lead">商店街のかどにある、小さなパン屋です。毎朝こねて、毎朝焼いて。食パンからメロンパンまで、40種類くらい並びます。</p>
+    <div class="btns"><a class="btn main" href="#today">今日のパンを見る →</a><a class="btn" href="#reserve">取り置きを頼む</a></div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <span class="sparkle" style="left:12%;top:8%">✦</span>
+    <span class="sparkle" style="left:88%;top:40%;animation-delay:.8s">✦</span>
+    <span class="sparkle" style="left:44%;top:88%;animation-delay:1.5s">✦</span>
+    <div class="chara c1"><svg class="pop" viewBox="0 0 200 190"><use href="#shokupan"/><g class="eye"><ellipse cx="80" cy="110" rx="7" ry="9" fill="#4A2E1A"/></g><g class="eye"><ellipse cx="120" cy="110" rx="7" ry="9" fill="#4A2E1A"/></g></svg></div>
+    <div class="chara c2"><svg class="pop" viewBox="0 0 160 130"><use href="#anpan"/><g class="eye"><circle cx="60" cy="74" r="6" fill="#4A2E1A"/></g><g class="eye"><circle cx="100" cy="74" r="6" fill="#4A2E1A"/></g></svg></div>
+    <div class="chara c3"><svg class="pop" viewBox="0 0 170 140"><use href="#melon"/><g class="eye"><circle cx="64" cy="76" r="6" fill="#4A2E1A"/></g><g class="eye"><circle cx="106" cy="76" r="6" fill="#4A2E1A"/></g></svg></div>
+    <div class="chara c4"><svg class="pop" viewBox="0 0 160 110"><use href="#croissant"/><g class="eye"><circle cx="68" cy="32" r="5" fill="#4A2E1A"/></g><g class="eye"><circle cx="92" cy="32" r="5" fill="#4A2E1A"/></g></svg></div>
+  </div>
+</section>
+
+<div class="ticker" aria-label="今日の焼きあがり時間">
+  <div class="track">
+    <span>7:00 食パン</span><span>8:30 メロンパン</span><span>10:00 あんぱん・クリームパン</span><span>11:30 カレーパン</span><span>15:00 2回目の食パン</span>
+    <span aria-hidden="true">7:00 食パン</span><span aria-hidden="true">8:30 メロンパン</span><span aria-hidden="true">10:00 あんぱん・クリームパン</span><span aria-hidden="true">11:30 カレーパン</span><span aria-hidden="true">15:00 2回目の食パン</span>
+  </div>
+</div>
+
+<section class="block" id="today"><div class="in">
+  <div class="sh"><span class="en">TODAY'S BREAD</span><h2>今日のパン</h2><p>毎日かならず並ぶ、人気の6つです。ほかにも日替わりで30種類くらい焼いています。</p></div>
+  <div class="breads">
+    <article class="bread reveal"><span class="tag">いちばん人気</span><div class="pic k1"><svg viewBox="0 0 200 190"><use href="#shokupan"/><g class="eye"><ellipse cx="80" cy="110" rx="7" ry="9" fill="#4A2E1A"/></g><g class="eye"><ellipse cx="120" cy="110" rx="7" ry="9" fill="#4A2E1A"/></g></svg></div><h3>ふわふわ食パン</h3><div class="price">380<small>円（1斤）</small></div><p class="memo">7時と15時の2回焼きます</p></article>
+    <article class="bread reveal"><div class="pic k3"><svg viewBox="0 0 170 140"><use href="#melon"/><g class="eye"><circle cx="64" cy="76" r="6" fill="#4A2E1A"/></g><g class="eye"><circle cx="106" cy="76" r="6" fill="#4A2E1A"/></g></svg></div><h3>さくさくメロンパン</h3><div class="price">180<small>円</small></div><p class="memo">外はさくっ、中はしっとり</p></article>
+    <article class="bread reveal"><span class="tag mint">こどもに人気</span><div class="pic k2"><svg viewBox="0 0 160 130"><use href="#anpan"/><g class="eye"><circle cx="60" cy="74" r="6" fill="#4A2E1A"/></g><g class="eye"><circle cx="100" cy="74" r="6" fill="#4A2E1A"/></g></svg></div><h3>つぶあんぱん</h3><div class="price">160<small>円</small></div><p class="memo">北海道の小豆を、お店で炊いています</p></article>
+    <article class="bread reveal"><div class="pic k4"><svg viewBox="0 0 160 110"><use href="#croissant"/><g class="eye"><circle cx="68" cy="32" r="5" fill="#4A2E1A"/></g><g class="eye"><circle cx="92" cy="32" r="5" fill="#4A2E1A"/></g></svg></div><h3>バタークロワッサン</h3><div class="price">220<small>円</small></div><p class="memo">バターを24回たたんで焼きます</p></article>
+    <article class="bread reveal"><span class="tag">11:30〜</span><div class="pic k2"><svg viewBox="0 0 170 120"><use href="#curry"/><g class="eye"><circle cx="64" cy="64" r="6" fill="#4A2E1A"/></g><g class="eye"><circle cx="106" cy="64" r="6" fill="#4A2E1A"/></g></svg></div><h3>ごろごろカレーパン</h3><div class="price">230<small>円</small></div><p class="memo">お昼の揚げたてがおすすめ</p></article>
+    <article class="bread reveal"><div class="pic k3"><svg viewBox="0 0 170 130"><use href="#cream"/><g class="eye"><circle cx="66" cy="66" r="6" fill="#4A2E1A"/></g><g class="eye"><circle cx="104" cy="66" r="6" fill="#4A2E1A"/></g></svg></div><h3>とろとろクリームパン</h3><div class="price">170<small>円</small></div><p class="memo">カスタードはたまご多め</p></article>
+  </div>
+</div></section>
+
+<section class="block about" id="about"><div class="in about-grid">
+  <div class="about-text">
+    <div class="sh"><span class="en">ABOUT</span><h2>お店のこと</h2></div>
+    <p>こねこねベーカリーは、商店街のかどで15年つづく、夫婦ふたりのパン屋です。</p>
+    <p>朝4時から生地をこねて、7時の開店に焼きたてをならべます。むずかしいパンより、毎日食べてもあきないパンを。</p>
+    <p>お店の前を通る小学生が「いいにおい！」と言ってくれるのが、いちばんうれしい瞬間です。</p>
+  </div>
+  <div class="scatter" aria-label="お店の様子（イラスト）">
+    <figure class="polaroid p1 fly" style="--fx:-160px;--fy:-60px;--fr:-30deg" role="img" aria-label="朝4時の仕込み">
+      <div class="ph" style="background:#2E3A5C"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="96" cy="20" r="10" fill="#FFF3D6"/><rect x="20" y="40" width="80" height="40" rx="8" fill="#C97B3C" stroke="#FFF3D6" stroke-width="3"/><ellipse cx="60" cy="40" rx="36" ry="12" fill="#F6D9A8"/></svg></div>
+      <figcaption class="cap">朝4時、生地をこねる</figcaption>
+    </figure>
+    <figure class="polaroid p2 fly" style="--fx:160px;--fy:-80px;--fr:30deg" role="img" aria-label="焼きあがり">
+      <div class="ph" style="background:#F2C766"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="20" width="92" height="60" rx="10" fill="#4A2E1A"/><rect x="24" y="30" width="72" height="34" rx="6" fill="#E9733A"/><ellipse cx="44" cy="50" rx="12" ry="8" fill="#C97B3C"/><ellipse cx="76" cy="50" rx="12" ry="8" fill="#C97B3C"/></svg></div>
+      <figcaption class="cap">7時、焼きあがり！</figcaption>
+    </figure>
+    <figure class="polaroid p3 fly" style="--fx:-140px;--fy:120px;--fr:20deg" role="img" aria-label="お店の棚">
+      <div class="ph" style="background:#D7F0E8"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="30" width="100" height="6" fill="#4A2E1A"/><rect x="10" y="62" width="100" height="6" fill="#4A2E1A"/><ellipse cx="30" cy="24" rx="12" ry="8" fill="#F2C766" stroke="#4A2E1A" stroke-width="2"/><ellipse cx="60" cy="24" rx="12" ry="8" fill="#B8692E" stroke="#4A2E1A" stroke-width="2"/><ellipse cx="90" cy="24" rx="12" ry="8" fill="#E9A75B" stroke="#4A2E1A" stroke-width="2"/><rect x="20" y="44" width="28" height="18" rx="4" fill="#C97B3C" stroke="#4A2E1A" stroke-width="2"/><rect x="70" y="44" width="28" height="18" rx="4" fill="#C97B3C" stroke="#4A2E1A" stroke-width="2"/></svg></div>
+      <figcaption class="cap">40種類くらい並びます</figcaption>
+    </figure>
+    <figure class="polaroid p4 fly" style="--fx:160px;--fy:140px;--fr:-25deg" role="img" aria-label="商店街のお店の前">
+      <div class="ph" style="background:#FBE7C2"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 34 L60 10 L110 34 Z" fill="#F08A8A" stroke="#4A2E1A" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="34" width="84" height="48" fill="#FFF" stroke="#4A2E1A" stroke-width="3"/><rect x="48" y="52" width="24" height="30" fill="#5BBFA6" stroke="#4A2E1A" stroke-width="3"/><circle cx="32" cy="52" r="6" fill="#F6D9A8"/><circle cx="88" cy="52" r="6" fill="#F6D9A8"/></svg></div>
+      <figcaption class="cap">商店街のかどです</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="block" id="reserve"><div class="in">
+  <div class="sh"><span class="en">RESERVE</span><h2>取り置き（予約）</h2><p>人気のパンは、お昼前に売り切れることがあります。前の日までに言ってもらえれば、取っておきます。</p></div>
+  <div class="steps">
+    <div class="step reveal"><div class="num">1</div><h3>電話で伝える</h3><p>パンの名前と数、取りに来る時間を教えてください。</p></div>
+    <div class="step reveal"><div class="num">2</div><h3>お店で取っておく</h3><p>焼きあがったら、お名前を書いた袋に入れておきます。</p></div>
+    <div class="step reveal"><div class="num">3</div><h3>取りに来る</h3><p>レジでお名前を言ってください。お支払いはそのときに。</p></div>
+  </div>
+  <div class="call"><span>電話（見本なので架空の番号です）</span><span class="tel">000-0000-0000</span></div>
+</div></section>
+
+<section class="block" id="access" style="padding-top:0"><div class="in">
+  <div class="sh"><span class="en">ACCESS</span><h2>時間と場所</h2></div>
+  <div class="info">
+    <table>
+      <tr><th>営業時間</th><td>7:00〜18:00（売り切れたら閉めます）</td></tr>
+      <tr><th>お休み</th><td>毎週水曜日・第3木曜日</td></tr>
+      <tr><th>場所</th><td>〇〇駅から歩いて4分、〇〇商店街のかど</td></tr>
+      <tr><th>駐車場</th><td>ありません（近くのコインパーキングをどうぞ）</td></tr>
+    </table>
+    <div class="map reveal">
+      <svg viewBox="0 0 320 180" role="img" aria-label="駅からお店までの簡単な地図">
+        <rect width="320" height="180" rx="10" fill="#FBE7C2"/>
+        <rect x="0" y="80" width="320" height="22" fill="#fff"/>
+        <rect x="150" y="0" width="22" height="180" fill="#fff"/>
+        <rect x="20" y="20" width="70" height="40" rx="6" fill="#5BBFA6" stroke="#4A2E1A" stroke-width="2.5"/>
+        <text x="55" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#4A2E1A">駅</text>
+        <path d="M90 50 Q120 60 120 91 L170 91 L190 118" fill="none" stroke="#C97B3C" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+        <circle cx="200" cy="128" r="16" fill="#F08A8A" stroke="#4A2E1A" stroke-width="2.5"/>
+        <text x="200" y="133" text-anchor="middle" font-size="13" font-weight="700" fill="#4A2E1A">店</text>
+        <text x="184" y="162" text-anchor="end" font-size="12" font-weight="700" fill="#4A2E1A">こねこねベーカリー</text>
+        <text x="190" y="72" font-size="11" fill="#4A2E1A">〇〇商店街</text>
+      </svg>
+      <p>駅の改札を出て、商店街に入ってすぐの角です。</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="in"><span>こねこねベーカリー（見本として作った架空のお店です）</span><span>ホームページ制作：@gen_homepage</span></div></footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;   // 動かさない時は、最初から全部見えたまま
+  document.documentElement.classList.add('anim');
+  // 写真風カードは、最初は画面の外にずらしてあるので、カード1枚ずつではなく置き場（.scatter）が見えた時にまとめて出す
+  var targets = document.querySelectorAll('.reveal, .scatter');
+  function show(el){
+    if(el.classList.contains('scatter')){
+      el.querySelectorAll('.polaroid').forEach(function(p,i){ setTimeout(function(){ p.classList.add('on'); }, i*180); });
+    } else {
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      setTimeout(function(){ el.classList.add('on'); }, Math.max(0,i%3) * 120);
+    }
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ show(e.target); io.unobserve(e.target); } });
+  }, {threshold: .15});
+  targets.forEach(function(el){ io.observe(el); });
+})();
+</script>
